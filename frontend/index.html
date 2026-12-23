@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DealGuard AI</title><style>
+:root{font-family:Inter,Segoe UI,Arial;color:#e9eaf2;background:#0d1018}body{margin:0}.wrap{max-width:1050px;margin:36px auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px}.brand{font-size:25px;font-weight:800}.tag{color:#a8adc0}
+.card{background:#171c28;border:1px solid #30384a;border-radius:16px;padding:22px;margin-top:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:block;color:#b9c0d2;font-size:13px;margin:12px 0 6px}
+input{box-sizing:border-box;width:100%;padding:11px;border-radius:9px;border:1px solid #3a455b;background:#0f1420;color:white}
+button{background:#f4b942;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;margin-top:18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0e15;padding:16px;border-radius:10px;color:#bdebd0}
+@media(max-width:700px){.grid{grid-template-columns:1fr}header{display:block}}
+</style></head><body><main class="wrap"><header><div><div class="brand">◈ DealGuard AI</div><div class="tag">Bounded B2B negotiation · policy-first procurement</div></div><div class="tag">Prototype · Synthetic demo</div></header>
+<section class="card"><h2>Start a negotiation</h2><p class="tag">Demo scenario: 100 industrial sensors. Adjust the buyer and supplier policy envelopes.</p>
+<div class="grid"><div><h3>Buyer private envelope</h3>
+<label>Maximum total price (USD)</label><input id="bprice" type="number" value="12000">
+<label>Delivery window (min / max days)</label><div class="grid"><input id="bmin" type="number" value="10"><input id="bmax" type="number" value="30"></div>
+<label>Maximum payment terms (days)</label><input id="bpay" type="number" value="60">
+<label>SLA penalty bounds (%)</label><div class="grid"><input id="bpmin" type="number" value="2"><input id="bpmax" type="number" value="10"></div></div>
+<div><h3>Supplier private envelope</h3>
+<label>Minimum total price (USD)</label><input id="sprice" type="number" value="9000">
+<label>Delivery window (min / max days)</label><div class="grid"><input id="smin" type="number" value="15"><input id="smax" type="number" value="35"></div>
+<label>Minimum payment terms (days)</label><input id="spay" type="number" value="30">
+<label>SLA penalty bounds (%)</label><div class="grid"><input id="spmin" type="number" value="1"><input id="spmax" type="number" value="8"></div></div></div>
+<button onclick="negotiate()">Run bounded negotiation</button><button style="margin-left:8px;background:#293348;color:#fff" onclick="loadDemo()">Reset demo</button></section>
+<section class="card"><h2>Negotiation result & audit</h2><pre id="out">Run a negotiation to see policy checks, outcome and audit events.</pre><button onclick="downloadContract()">Download draft PDF</button></section>
+</main><script>
+let lastId="demo-ui-"+Date.now();
+function v(id){return Number(document.getElementById(id).value)}
+async function negotiate(){lastId="deal-"+Date.now();const body={negotiation_id:lastId,item_name:"Industrial sensors",quantity:100,currency:"USD",max_rounds:8,
+buyer:{max_total_price:v("bprice"),min_delivery_days:v("bmin"),max_delivery_days:v("bmax"),min_sla_penalty_pct:v("bpmin"),max_sla_penalty_pct:v("bpmax"),payment_terms_days:v("bpay"),batna_price:v("bprice")+500},
+supplier:{min_total_price:v("sprice"),min_delivery_days:v("smin"),max_delivery_days:v("smax"),min_sla_penalty_pct:v("spmin"),max_sla_penalty_pct:v("spmax"),payment_terms_days:v("spay"),batna_price:Math.max(1,v("sprice")-500)}};
+const r=await fetch("/api/v1/negotiate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await r.json();document.getElementById("out").textContent=JSON.stringify(data,null,2)}
+async function downloadContract(){const r=await fetch("/api/v1/contracts/"+lastId+"/pdf",{method:"POST"});if(!r.ok){document.getElementById("out").textContent=await r.text();return}const blob=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=lastId+"-draft-contract.pdf";a.click();URL.revokeObjectURL(a.href)}
+function loadDemo(){location.reload()}
+</script></body></html>

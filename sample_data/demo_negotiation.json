@@ -1,0 +1,25 @@
+{
+  "negotiation_id": "demo-001",
+  "item_name": "Industrial sensors",
+  "quantity": 100,
+  "currency": "USD",
+  "max_rounds": 6,
+  "buyer": {
+    "max_total_price": 12000,
+    "min_delivery_days": 10,
+    "max_delivery_days": 30,
+    "min_sla_penalty_pct": 2,
+    "max_sla_penalty_pct": 10,
+    "payment_terms_days": 60,
+    "batna_price": 12500
+  },
+  "supplier": {
+    "min_total_price": 9000,
+    "min_delivery_days": 15,
+    "max_delivery_days": 35,
+    "min_sla_penalty_pct": 1,
+    "max_sla_penalty_pct": 8,
+    "payment_terms_days": 30,
+    "batna_price": 8500
+  }
+}
